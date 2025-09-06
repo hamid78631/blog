@@ -13,6 +13,9 @@ use Illuminate\Support\Str;
 use App\Http\Requests\CreatePostRequest;
 use App\Http\Requests\FormPostRequest;
 use App\Models\Category ; 
+use Illuminate\Support\Facades\Auth ; 
+use Illuminate\Support\Arr ; 
+use Illuminate\Support\Facades\Storage ; 
 
 class BlogController extends Controller
 {
@@ -26,7 +29,7 @@ class BlogController extends Controller
         ]);
     }
     public function store(FormPostRequest $request) {
-        $post = Post::create($request->validated());
+        $post = Post::create($this->extractData(new Post() , $request));
         return redirect()->route('blog.show' , ['slug' => $post->slug , 'post' => $post->id])->with('success' ,"L'article a bien été sauvegardé");
     }
 
@@ -38,9 +41,8 @@ class BlogController extends Controller
         ]);
     }
     public function update(Post $post , FormPostRequest $request){
-        $post->update($request->except('tags'));
-
-    // Synchronisation des tags depuis le select multiple
+        
+        $post->update(Arr::except($this->extractData($post , $request), ['tags']));
         $tags = $request->input('tags', []); // récupère tableau ou []
         $post->tags()->sync($tags);
         
@@ -48,9 +50,26 @@ class BlogController extends Controller
         ->with('success' ,"L'article a bien été modifié");
     }
 
-    public function index(){  
+    private function extractData(Post $post , FormPostRequest $request) :array {
+        $data = $request->validated();
+        $image = $request->file('image');
+        /** @var UploadedFile|null image */
 
-       
+        if($image === null || $image->getError()){
+            return $data ;
+        }
+        
+        if($post->image){
+            Storage::disk('public')->delete($post->image);
+        }
+        $data['image'] = $image->store('blog' , 'public');
+        
+        return $data ;
+     
+    }
+
+    public function index(){  
+        
         return view('blog.index' , ['posts' => Post::with('Category' , 'tags')->paginate(10)]);
         
     }

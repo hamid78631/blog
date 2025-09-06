@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Category;
 use App\Models\Tag;
+use Illuminate\support\Facades\Storage;
 /**
  * @mixin IdeHelperPost
  */
@@ -17,7 +18,8 @@ class Post extends Model
         'slug',
         'content', 
         'category_id', 
-        'tags'
+        // 'tags',
+        'image'
     ];
 
     public function category (){
@@ -25,5 +27,9 @@ class Post extends Model
     }
     public function tags(){
         return $this->belongsToMany(Tag::class);
+    }
+
+    public function imageUrl():string {
+        return Storage::disk('public')->url($this->image);
     }
 }

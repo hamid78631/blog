@@ -25,7 +25,9 @@
             @endif
           
         </p>
-        
+    @if($post->image)
+        <img style="witdh:100% ; height:150px ; object-fit:cover" src="{{$post->imageUrl()}}" alt=""/>
+    @endif
         <p>
         {{$post->content}}
         </p>

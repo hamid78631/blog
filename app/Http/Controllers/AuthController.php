@@ -11,10 +11,23 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
+    public function logout(){
+        Auth::logout();
+
+        return to_route('auth.login');
+    }
     public function doLogin(LoginRequest $request){
 
         $credentials = $request->validated();
 
-        dd(Auth::attempt($credentials));
+        if(Auth::attempt($credentials)){
+            $request->session()->regenerate();
+
+            return redirect()->intended(route('blog.index'));
+        }
+
+        return to_route('auth.login')->withErrors([
+            'email' => 'Email invalide! '
+        ])->onlyInput('email');
     }
 }
