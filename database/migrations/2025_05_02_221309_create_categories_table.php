@@ -17,8 +17,8 @@ return new class extends Migration
             $table->timestamps();
         });
         Schema::table('posts' , function(Blueprint $table){
+            $table->foreignIdFor(\App\Models\Category::class)->nullable()->constrained()->cascadeOnDelete();
         });
-        $table->foreignIdFor(\App\Models\Category::class)->nullable()->constrained()->cascadeOnDelete() ;
     }
 
     /**

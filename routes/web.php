@@ -17,7 +17,9 @@ use App\Http\Controllers\AuthController ;
 */
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('welcome', [
+        'posts' => \App\Models\Post::with('category','tags')->latest()->take(3)->get(),
+    ]);
 });
  
 Route::get('/login' , [AuthController::class , 'login'])->name('auth.login');
@@ -30,6 +32,7 @@ Route::prefix('/blog')->name('blog.')->controller(BlogController::class)->group(
     Route::post('/new' , 'store')->middleware('auth');
     Route::get('/{post}/edit' , 'edit')->name('edit')->middleware('auth');
     Route::patch('/{post}/edit','update')->middleware('auth');
+    Route::delete('/{post}','destroy')->name('destroy')->middleware('auth');
     Route::get('/{slug}-{post}', 'show')->name('show')
    ->where([
         'post' => '[0-9]+',

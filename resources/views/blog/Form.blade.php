@@ -1,80 +1,109 @@
-<form action="" method="post" class="vstack gap-2" enctype="multipart/form-data">
+<form action="" method="post" enctype="multipart/form-data">
     @csrf
     @method($post->id ? 'PATCH' : 'POST')
-    <div class='form-group'>
-            <label for='image'>Image:</label>
-        <input type='file' id='image' class='form-control' name='image' >
-            @error("image")
-                {{$message}}
+
+    <div class="form-card">
+
+        {{-- Image --}}
+        <div class="fgrp">
+            <label class="flabel">Image de couverture</label>
+            <div class="file-zone">
+                <input type="file" name="image" accept="image/*" id="imageInput">
+                <div class="file-zone-icon">🖼</div>
+                <div class="file-zone-text">
+                    <strong>Cliquez pour choisir</strong> ou glissez une image ici<br>
+                    <small>JPG, PNG, WebP — max 2 Mo</small>
+                </div>
+            </div>
+            @error('image')
+                <div class="ferror">{{ $message }}</div>
             @enderror
         </div>
 
-   
-        <div class='form-group'>
-            <label for='title'>Titre:</label>
-        <input type='text' id='title' class='form-control' name='title' value="{{old('title' ,$post->Title)}}" >
-            @error("title")
-                {{$message}}
+        <hr class="form-divider">
+
+        {{-- Titre --}}
+        <div class="fgrp">
+            <label for="title" class="flabel">Titre de l'article</label>
+            <input type="text" id="title" name="title" class="finput"
+                   placeholder="Un titre accrocheur…"
+                   value="{{ old('title', $post->title) }}">
+            @error('title')
+                <div class="ferror">{{ $message }}</div>
             @enderror
         </div>
 
-
-
-        <div class='form-group'>
-            <label for='slug'>Slug:</label>
-        <input type='text' name='slug' class='form-control' id='slug' value="{{old('slug' , $post->slug )}}" >
-            @error("slug")
-                {{$message}}
+        {{-- Slug --}}
+        <div class="fgrp">
+            <label for="slug" class="flabel">Slug (URL)</label>
+            <input type="text" id="slug" name="slug" class="finput"
+                   placeholder="mon-article-example"
+                   value="{{ old('slug', $post->slug) }}">
+            <div class="fhint">Généré automatiquement depuis le titre. Modifiable manuellement.</div>
+            @error('slug')
+                <div class="ferror">{{ $message }}</div>
             @enderror
         </div>
 
+        <hr class="form-divider">
 
-        <div class='form-group'>
-        <label for='content'>Contenu:</label>
-        <textarea id='content' class='form-control' name='content'>{{old('content' , $post->content)}}</textarea>
+        {{-- Contenu --}}
+        <div class="fgrp">
+            <label for="content" class="flabel">Contenu</label>
+            <textarea id="content" name="content" class="finput"
+                      placeholder="Rédigez votre article ici…">{{ old('content', $post->content) }}</textarea>
             @error('content')
-                {{$message}}
+                <div class="ferror">{{ $message }}</div>
             @enderror
         </div>
 
+        <hr class="form-divider">
 
-        <div class='form-group'>
-        <label for='category'>Catégorie:</label>
-        <select  class='form-control' id='category' name='category_id'>
+        {{-- Catégorie + Tags --}}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
 
-        <option value="">Sélectionner une catégorie</option>
-            @foreach( $categories as $categorie) 
-                <option @selected(old('category_id' ,$post->category_id) == $categorie->id)  value="{{ $categorie->id}}"> {{$categorie->name}}</option>
-            @endforeach
-        </select>
-            @error("category_id")
-                {{$message}}
-            @enderror
+            <div class="fgrp" style="margin-bottom:0">
+                <label for="category_id" class="flabel">Catégorie</label>
+                <select id="category_id" name="category_id" class="finput">
+                    <option value="">— Choisir —</option>
+                    @foreach($categories as $cat)
+                        <option value="{{ $cat->id }}"
+                            @selected(old('category_id', $post->category_id) == $cat->id)>
+                            {{ $cat->name }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('category_id')
+                    <div class="ferror">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <div class="fgrp" style="margin-bottom:0">
+                <label for="tags" class="flabel">Tags <small style="font-weight:400;color:var(--muted)">(Ctrl+clic pour plusieurs)</small></label>
+                @php $tagsId = $post->exists ? $post->tags()->pluck('id') : collect(); @endphp
+                <select id="tags" name="tags[]" class="finput" multiple>
+                    @foreach($tags as $tag)
+                        <option value="{{ $tag->id }}"
+                            @selected($tagsId->contains($tag->id) || in_array($tag->id, old('tags', [])))>
+                            {{ $tag->name }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('tags')
+                    <div class="ferror">{{ $message }}</div>
+                @enderror
+            </div>
+
         </div>
 
-    @php 
-        $tagsId = $post->tags()->pluck('id');
-    @endphp
-         <div class='form-group'>
-        <label for='tags'>Tags:</label>
-        <select  class='form-control' id='tag_id' name='tags[]' multiple>
+        <hr class="form-divider">
 
-    
-            @foreach( $tags as $tag) 
-                <option  @selected($tagsId->contains($tag->id)) value="{{ $tag->id}}"> {{$tag->name}}</option>
-            @endforeach
-        </select>
-            @error("tags")
-                {{$message}}
-            @enderror
+        <div style="display:flex;justify-content:flex-end;gap:.75rem;align-items:center;">
+            <a href="{{ route('blog.index') }}" class="btn btn-outline">Annuler</a>
+            <button type="submit" class="btn btn-primary">
+                @if($post->id) Modifier l'article @else Publier l'article @endif
+            </button>
         </div>
 
-
-        <button class='btn btn-primary'>
-            @if($post->id)
-                Modifier
-                @else 
-                Créer
-                @endif
-        </button>
-    </form>
+    </div>
+</form>

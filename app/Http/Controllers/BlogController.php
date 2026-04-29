@@ -22,11 +22,20 @@ class BlogController extends Controller
 
     public function create(){
         $post = new Post();
-        $post->title ='Bonjour';
         return view('blog.create',[
-            'post' => $post,  
-            'categories' => Category::select('id' , 'name')->get()
+            'post'       => $post,
+            'categories' => Category::select('id','name')->get(),
+            'tags'       => Tag::select('id','name')->get(),
         ]);
+    }
+
+    public function destroy(Post $post){
+        if($post->image){
+            Storage::disk('public')->delete($post->image);
+        }
+        $post->tags()->detach();
+        $post->delete();
+        return redirect()->route('blog.index')->with('success', "L'article a bien été supprimé.");
     }
     public function store(FormPostRequest $request) {
         $post = Post::create($this->extractData(new Post() , $request));
@@ -68,10 +77,8 @@ class BlogController extends Controller
      
     }
 
-    public function index(){  
-        
-        return view('blog.index' , ['posts' => Post::with('Category' , 'tags')->paginate(10)]);
-        
+    public function index(){
+        return view('blog.index', ['posts' => Post::with('category','tags')->latest()->paginate(9)]);
     }
 
     public function show(string $slug, Post $post)
